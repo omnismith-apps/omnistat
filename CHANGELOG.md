@@ -5,11 +5,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-19
+
+omnistat uses the shared go-kit library for all Omnismith access.
+
 ### Changed
 - The Omnismith client, the schema reconciler, and settle moved to the shared library
   [go-kit](https://github.com/omnismith-apps/go-kit) (ADR-0016). SDK 1.0.18 → 1.0.20.
 - The schema plan JSON, the schema apply logs, and the conflict text say "component"
   instead of "module".
+
+### Fixed
+- Two tests that failed on some CI runs: the UPS run test on Windows, and the repeated
+  collection failure test of the daemon.
 
 ## [0.6.0] - 2026-10-05
 
