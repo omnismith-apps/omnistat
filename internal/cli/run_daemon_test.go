@@ -376,26 +376,29 @@ func TestDaemon_LogEveryPublish(t *testing.T) {
 
 // spec 012 FR-018: a module failing the same way on every tick warns once;
 // its repeats are reported in the summary; its recovery is logged at info.
+// The probe grid (25s) does not touch the publish grid (1m): when both fire at
+// the same instant, the order is arbitrary (see TestDaemon_Schedule).
 func TestDaemon_RepeatedCollectionFailure(t *testing.T) {
-	h := newHarness(t, "modules:\n  probe:\n    interval: 20s\npublish:\n  interval: 1m\nlog:\n  summary_interval: 1m\n")
+	h := newHarness(t, "modules:\n  probe:\n    interval: 25s\npublish:\n  interval: 1m\nlog:\n  summary_interval: 1m\n")
 	h.probeFail.Store(true)
 	d := h.daemon(context.Background())
 	h.parked(t)
-	for range 3 { // t=60: three more failures, then the publish and its summary
-		h.clock.Advance(20 * time.Second)
+	// Failures at t=0 (warned), t=25 and t=50 (repeats); the publish and its summary at t=60.
+	for _, step := range []time.Duration{25 * time.Second, 25 * time.Second, 10 * time.Second} {
+		h.clock.Advance(step)
 		h.parked(t)
 	}
 	logs := h.logsSnapshot()
 	if n := strings.Count(logs, `level=WARN msg="collection failed" module=probe`); n != 1 {
 		t.Fatalf("warned %d times, want once:\n%s", n, logs)
 	}
-	if !strings.Contains(logs, `level=INFO msg="collection failures" period=1m0s repeated="probe=3"`) {
+	if !strings.Contains(logs, `level=INFO msg="collection failures" period=1m0s repeated="probe=2"`) {
 		t.Fatalf("no repeat count in the summary:\n%s", logs)
 	}
 	h.probeFail.Store(false)
-	h.clock.Advance(20 * time.Second)
+	h.clock.Advance(15 * time.Second) // t=75: the next probe tick succeeds
 	h.parked(t)
-	if !strings.Contains(h.logsSnapshot(), `level=INFO msg="collection recovered" module=probe after_failures=4`) {
+	if !strings.Contains(h.logsSnapshot(), `level=INFO msg="collection recovered" module=probe after_failures=3`) {
 		t.Fatalf("no recovery record:\n%s", h.logsSnapshot())
 	}
 	d.stop(t)
