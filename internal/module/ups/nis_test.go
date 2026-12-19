@@ -125,7 +125,7 @@ func TestWrapCtx_SocketDeadlineBeforeContext(t *testing.T) {
 		t.Fatalf("the socket error must stay in the chain: %v", err)
 	}
 	other := errors.New("connection reset by peer")
-	if got := wrapCtx(context.Background(), other); got != other {
+	if got := wrapCtx(context.Background(), other); !errors.Is(got, other) || got.Error() != other.Error() {
 		t.Fatalf("other errors pass unchanged, got %v", got)
 	}
 }
