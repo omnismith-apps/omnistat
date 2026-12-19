@@ -8,9 +8,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/omnismith-apps/go-kit/omni"
+	"github.com/omnismith-apps/go-kit/omni/omnitest"
+
 	"github.com/omnismith-apps/omnistat/internal/identity"
-	"github.com/omnismith-apps/omnistat/internal/omni"
-	"github.com/omnismith-apps/omnistat/internal/omni/omnitest"
 )
 
 var quiet = slog.New(slog.DiscardHandler)

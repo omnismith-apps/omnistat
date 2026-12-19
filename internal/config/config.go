@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/goccy/go-yaml"
+	"github.com/omnismith-apps/go-kit/omni"
 
 	"github.com/omnismith-apps/omnistat/internal/manifest"
 	"github.com/omnismith-apps/omnistat/internal/module/machineid"
@@ -18,9 +19,9 @@ import (
 
 // Environment variable names.
 const (
-	EnvToken     = "OMNISMITH_ACCESS_TOKEN"
-	EnvProjectID = "OMNISMITH_PROJECT_ID"
-	EnvBaseURL   = "OMNISMITH_BASE_URL"
+	EnvToken     = omni.EnvToken
+	EnvProjectID = omni.EnvProjectID
+	EnvBaseURL   = omni.EnvBaseURL
 	// EnvIdentity pins the host identity (spec 002 FR-009); wins over the file.
 	EnvIdentity = "OMNISTAT_IDENTITY"
 )

@@ -7,11 +7,12 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/omnismith-apps/go-kit/omni/omnitest"
+
 	"github.com/omnismith-apps/omnistat/internal/cli"
 	"github.com/omnismith-apps/omnistat/internal/module"
 	"github.com/omnismith-apps/omnistat/internal/module/machineid"
 	"github.com/omnismith-apps/omnistat/internal/module/moduletest"
-	"github.com/omnismith-apps/omnistat/internal/omni/omnitest"
 )
 
 // withGadget adds the entity-template fixture to the harness, reporting one

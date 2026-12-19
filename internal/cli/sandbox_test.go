@@ -12,6 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/omnismith-apps/go-kit/omni"
+	"github.com/omnismith-apps/go-kit/settle"
+
 	"github.com/omnismith-apps/omnistat/internal/cli"
 	"github.com/omnismith-apps/omnistat/internal/config"
 	"github.com/omnismith-apps/omnistat/internal/identity"
@@ -20,8 +23,6 @@ import (
 	"github.com/omnismith-apps/omnistat/internal/module/hostname"
 	"github.com/omnismith-apps/omnistat/internal/module/machineid"
 	"github.com/omnismith-apps/omnistat/internal/module/memory"
-	"github.com/omnismith-apps/omnistat/internal/omni"
-	"github.com/omnismith-apps/omnistat/internal/settle"
 )
 
 // eventually reads until ok accepts the result, for up to ~10s. Omnismith

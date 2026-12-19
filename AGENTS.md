@@ -92,8 +92,9 @@ make release-snapshot  # every release archive into dist/, nothing published
 - **Every write is processed asynchronously**, entity creation included: search, entity
   reads, discovery and metric series lag behind a write the API already acknowledged
   (about 100–300 ms measured). Take ids from write responses. When code must read back
-  its own write, wait boundedly with `internal/settle`. Never treat "not visible yet"
-  as "absent", and never re-create on that basis. Tests of such paths set the fake's
+  its own write, wait boundedly with `settle` from go-kit
+  (`github.com/omnismith-apps/go-kit/settle`). Never treat "not visible yet" as
+  "absent", and never re-create on that basis. Tests of such paths set the fake's
   `SearchLag`/`SchemaLag`. Details: `docs/reference/omnismith-api-notes.md`.
 - **Entities omnistat owns are identified by their platform `external_key`** (ADR-0014):
   the host by its identity, a module-owned entity (an *entity template* with a host

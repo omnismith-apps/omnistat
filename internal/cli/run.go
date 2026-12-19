@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/omnismith-apps/go-kit/schema"
+
 	"github.com/omnismith-apps/omnistat/internal/collect"
 	"github.com/omnismith-apps/omnistat/internal/config"
 	"github.com/omnismith-apps/omnistat/internal/identity"
@@ -16,7 +18,6 @@ import (
 	"github.com/omnismith-apps/omnistat/internal/module"
 	"github.com/omnismith-apps/omnistat/internal/module/machineid"
 	"github.com/omnismith-apps/omnistat/internal/publish"
-	"github.com/omnismith-apps/omnistat/internal/schema"
 	"github.com/omnismith-apps/omnistat/internal/systemd"
 )
 
@@ -88,7 +89,7 @@ func (a *App) run(e env, args []string) int {
 	pub := &publish.Publisher{API: p.api, EntityID: host.EntityID, ListItems: resolved.ListItems, Log: e.log}
 	if *dryRun {
 		pub.Printer = &publish.Printer{W: e.stdout, JSON: *asJSON, Skipped: skippedLines(skipped)}
-		pub.PendingOptions = schema.Diff(p.desired, p.current).PendingOptions()
+		pub.PendingOptions = schema.Diff(p.desired.Schema(), p.current).PendingOptions()
 		printSkipped(e, skipped, a.goos(), *asJSON)
 	}
 	// Module-owned entities are resolved when first published (spec 011
@@ -120,7 +121,7 @@ func (a *App) run(e env, args []string) int {
 // returns the resolved ids (FR-018, FR-022). In dry-run the plan is shown, not
 // applied; ids of objects that do not exist yet are simply absent.
 func (a *App) reconcile(e env, p prepared, dryRun bool) (schema.Resolved, error) {
-	plan := schema.Diff(p.desired, p.current)
+	plan := schema.Diff(p.desired.Schema(), p.current)
 	if len(plan.Conflicts) > 0 {
 		return schema.Resolved{}, &schema.ConflictError{Conflicts: plan.Conflicts}
 	}
@@ -135,7 +136,7 @@ func (a *App) reconcile(e env, p prepared, dryRun bool) (schema.Resolved, error)
 		fmt.Fprintln(e.stdout, "(dry-run: schema not applied)")
 		return schema.ResolvedFrom(p.current), nil
 	}
-	res, err := schema.Apply(e.ctx, p.api, p.desired, p.current, e.log)
+	res, err := schema.Apply(e.ctx, p.api, p.desired.Schema(), p.current, e.log)
 	if err != nil {
 		return schema.Resolved{}, explain(err)
 	}

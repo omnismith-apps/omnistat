@@ -6,11 +6,12 @@ import (
 	"flag"
 	"fmt"
 
+	"github.com/omnismith-apps/go-kit/schema"
+
 	"github.com/omnismith-apps/omnistat/internal/config"
 	"github.com/omnismith-apps/omnistat/internal/identity"
 	"github.com/omnismith-apps/omnistat/internal/manifest"
 	"github.com/omnismith-apps/omnistat/internal/module/machineid"
-	"github.com/omnismith-apps/omnistat/internal/schema"
 )
 
 // identityReport is the JSON shape of `omnistat identity --json`.
@@ -85,7 +86,7 @@ func (a *App) resolveDryRun(e env, s config.Settings, id machineid.Identity, rep
 	if err != nil {
 		return err
 	}
-	if plan := schema.Diff(p.desired, p.current); len(plan.Conflicts) > 0 {
+	if plan := schema.Diff(p.desired.Schema(), p.current); len(plan.Conflicts) > 0 {
 		return fmt.Errorf("schema is not ready for identity: %w", &schema.ConflictError{Conflicts: plan.Conflicts})
 	}
 	target, err := identityTarget(p.desired, schema.ResolvedFrom(p.current))

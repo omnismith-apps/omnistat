@@ -8,11 +8,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/omnismith-apps/go-kit/omni"
+	"github.com/omnismith-apps/go-kit/omni/omnitest"
+
 	"github.com/omnismith-apps/omnistat/internal/collect"
 	"github.com/omnismith-apps/omnistat/internal/identity"
 	"github.com/omnismith-apps/omnistat/internal/manifest"
-	"github.com/omnismith-apps/omnistat/internal/omni"
-	"github.com/omnismith-apps/omnistat/internal/omni/omnitest"
 	"github.com/omnismith-apps/omnistat/internal/publish"
 )
 

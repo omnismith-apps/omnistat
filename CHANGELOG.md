@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Changed
+- The Omnismith client, the schema reconciler, and settle moved to the shared library
+  [go-kit](https://github.com/omnismith-apps/go-kit) (ADR-0016). SDK 1.0.18 → 1.0.20.
+- The schema plan JSON, the schema apply logs, and the conflict text say "component"
+  instead of "module".
+
 ## [0.6.0] - 2026-10-05
 
 omnistat monitors a UPS, and every record it owns is identified by its platform key.

@@ -5,18 +5,19 @@ package publish
 
 import (
 	"context"
-	"errors"
-	"time"
+
+	"github.com/omnismith-apps/go-kit/omni"
 )
 
 // Errors an API implementation must make recognisable with errors.Is /
-// errors.As, so that this package never imports the SDK layer.
+// errors.As. They are the sentinels of the go-kit client (ADR-0016), whose
+// errors match them.
 var (
 	// ErrNotFound: the entity does not exist (HTTP 404).
-	ErrNotFound = errors.New("entity not found")
+	ErrNotFound = omni.ErrNotFound
 	// ErrRejected: the platform refused the content (HTTP 422); the error
 	// should also implement Rejected.
-	ErrRejected = errors.New("rejected by the platform")
+	ErrRejected = omni.ErrValidation
 )
 
 // Rejected exposes the platform's field errors of a rejected write, keyed
@@ -37,18 +38,11 @@ type API interface {
 	IngestMetrics(ctx context.Context, entityID string, obs []Metric) error
 }
 
-// Backfill is a dimension value with the instant it was observed.
-type Backfill struct {
-	// Value is a string or a bool — numbers, dates and list item ids are
-	// rendered as strings (see Render) to avoid float32 rounding in the
-	// SDK's scalar union. omnistat never clears a value (FR-002 rejects nil).
-	Value any
-	At    time.Time
-}
+// Backfill is a dimension value with the instant it was observed. Value is a
+// string or a bool — numbers, dates and list item ids are rendered as strings
+// (see Render) to avoid float32 rounding in the SDK's scalar union. omnistat
+// never clears a value (FR-002 rejects nil).
+type Backfill = omni.Backfill
 
 // Metric is one observation of a metric attribute.
-type Metric struct {
-	Slug  string
-	Value string
-	At    time.Time
-}
+type Metric = omni.Metric

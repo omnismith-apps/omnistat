@@ -5,11 +5,12 @@ import (
 	"flag"
 	"fmt"
 
+	"github.com/omnismith-apps/go-kit/omni"
+	"github.com/omnismith-apps/go-kit/schema"
+
 	"github.com/omnismith-apps/omnistat/internal/config"
 	"github.com/omnismith-apps/omnistat/internal/manifest"
 	"github.com/omnismith-apps/omnistat/internal/module"
-	"github.com/omnismith-apps/omnistat/internal/omni"
-	"github.com/omnismith-apps/omnistat/internal/schema"
 )
 
 // prepared is everything the schema commands share: settings, the desired
@@ -65,7 +66,7 @@ func (a *App) prepareLocal(e env, s config.Settings) (prepared, error) {
 	}
 	api, err := omni.New(omni.Settings{
 		BaseURL: s.BaseURL, Token: s.Token, ProjectID: s.ProjectID,
-		Timeout: s.HTTP.Timeout, Retries: s.HTTP.Retries, Version: a.Version, Logger: e.log,
+		Timeout: s.HTTP.Timeout, Retries: s.HTTP.Retries, AppName: appName, Version: a.Version, Logger: e.log,
 	})
 	if err != nil {
 		return p, err
@@ -129,7 +130,7 @@ func (a *App) schemaPlan(e env, args []string) int {
 	if err != nil {
 		return fail(e, err)
 	}
-	plan := schema.Diff(p.desired, p.current)
+	plan := schema.Diff(p.desired.Schema(), p.current)
 	if *asJSON {
 		out, err := plan.JSON()
 		if err != nil {
@@ -154,7 +155,7 @@ func (a *App) schemaVerify(e env) int {
 	if err != nil {
 		return fail(e, err)
 	}
-	plan := schema.Diff(p.desired, p.current)
+	plan := schema.Diff(p.desired.Schema(), p.current)
 	if plan.Empty() {
 		fmt.Fprintln(e.stdout, "schema complete")
 		return ExitOK
@@ -170,7 +171,7 @@ func (a *App) schemaApply(e env) int {
 	if err != nil {
 		return fail(e, err)
 	}
-	plan := schema.Diff(p.desired, p.current)
+	plan := schema.Diff(p.desired.Schema(), p.current)
 	fmt.Fprint(e.stdout, plan.Text())
 	if len(plan.Conflicts) > 0 {
 		return fail(e, &schema.ConflictError{Conflicts: plan.Conflicts})
@@ -183,7 +184,7 @@ func (a *App) schemaApply(e env) int {
 		return fail(e, explain(err))
 	}
 
-	res, err := schema.Apply(e.ctx, p.api, p.desired, p.current, e.log)
+	res, err := schema.Apply(e.ctx, p.api, p.desired.Schema(), p.current, e.log)
 	for _, d := range res.Done {
 		verb := "created"
 		switch {

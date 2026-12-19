@@ -14,13 +14,14 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"github.com/omnismith-apps/go-kit/omni"
+
 	"github.com/omnismith-apps/omnistat/internal/cli"
 	"github.com/omnismith-apps/omnistat/internal/config"
 	"github.com/omnismith-apps/omnistat/internal/identity"
 	"github.com/omnismith-apps/omnistat/internal/module"
 	"github.com/omnismith-apps/omnistat/internal/module/disk"
 	"github.com/omnismith-apps/omnistat/internal/module/machineid"
-	"github.com/omnismith-apps/omnistat/internal/omni"
 )
 
 // TestSandbox_Disk proves the disk module end to end (spec 008 NFR-005): the

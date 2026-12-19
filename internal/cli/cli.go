@@ -22,6 +22,9 @@ import (
 	"github.com/omnismith-apps/omnistat/internal/winsvc"
 )
 
+// appName is the product name in the User-Agent of the Omnismith client.
+const appName = "omnistat"
+
 // Exit codes. Plan uses ExitChanges to tell scripts changes are pending
 // (spec 001 FR-021); run uses ExitPartial — the same "attention needed, not
 // an error" status — when some module failed to collect (spec 003 FR-018).

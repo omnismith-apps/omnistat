@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omnismith-apps/omnistat/internal/omni/omnitest"
+	"github.com/omnismith-apps/go-kit/omni/omnitest"
 )
 
 // notifySocket stands in for systemd's notify socket and points the daemon's

@@ -9,9 +9,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/omnismith-apps/go-kit/omni"
+
 	"github.com/omnismith-apps/omnistat/internal/config"
 	"github.com/omnismith-apps/omnistat/internal/identity"
-	"github.com/omnismith-apps/omnistat/internal/omni"
 )
 
 // TestSandbox_Resolve runs the real ResolveHost against a real project. It

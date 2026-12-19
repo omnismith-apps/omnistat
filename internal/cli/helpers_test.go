@@ -6,9 +6,10 @@ import (
 	"os"
 	"testing"
 
+	"github.com/omnismith-apps/go-kit/omni/omnitest"
+
 	"github.com/omnismith-apps/omnistat/internal/cli"
 	"github.com/omnismith-apps/omnistat/internal/module"
-	"github.com/omnismith-apps/omnistat/internal/omni/omnitest"
 )
 
 func writeFile(path, content string) error { return os.WriteFile(path, []byte(content), 0o600) }

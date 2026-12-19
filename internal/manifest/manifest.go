@@ -8,6 +8,8 @@ package manifest
 import (
 	"regexp"
 	"strings"
+
+	"github.com/omnismith-apps/go-kit/schema"
 )
 
 // HostTemplate is the release-wide default template slug every host-level
@@ -22,34 +24,27 @@ const (
 // kinds omnistat can publish are allowed (FR-005): files, images and markdown
 // are not. A reference is allowed only as the host link of an entity template
 // (spec 011 FR-002).
-type Kind string
+//
+// It is the kind of the shared schema reconciler (go-kit schema.Kind), so that a
+// manifest passes to the reconciler without a conversion. The reconciler
+// defines Kind.Valid.
+type Kind = schema.Kind
 
 const (
-	KindText     Kind = "text"
-	KindNumber   Kind = "number"
-	KindBoolean  Kind = "boolean"
-	KindDate     Kind = "date"
-	KindDatetime Kind = "datetime"
-	KindList     Kind = "list"
-	KindMetric   Kind = "metric"
+	KindText     = schema.KindText
+	KindNumber   = schema.KindNumber
+	KindBoolean  = schema.KindBoolean
+	KindDate     = schema.KindDate
+	KindDatetime = schema.KindDatetime
+	KindList     = schema.KindList
+	KindMetric   = schema.KindMetric
 	// KindReference links a record to another; only an entity template's host
 	// link uses it (spec 011 FR-001, FR-002).
-	KindReference Kind = "reference"
+	KindReference = schema.KindReference
 )
 
-// Valid reports whether k is a kind a manifest may declare.
-func (k Kind) Valid() bool {
-	switch k {
-	case KindText, KindNumber, KindBoolean, KindDate, KindDatetime, KindList, KindMetric, KindReference:
-		return true
-	}
-	return false
-}
-
 // Kinds lists the valid kinds in a stable order (for messages and docs).
-func Kinds() []Kind {
-	return []Kind{KindText, KindNumber, KindBoolean, KindDate, KindDatetime, KindList, KindMetric, KindReference}
-}
+func Kinds() []Kind { return schema.Kinds() }
 
 // Manifest is a module's schema contract (FR-001).
 type Manifest struct {

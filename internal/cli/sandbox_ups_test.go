@@ -10,6 +10,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/omnismith-apps/go-kit/omni"
+	"github.com/omnismith-apps/go-kit/schema"
+
 	"github.com/omnismith-apps/omnistat/internal/cli"
 	"github.com/omnismith-apps/omnistat/internal/config"
 	"github.com/omnismith-apps/omnistat/internal/identity"
@@ -17,8 +20,6 @@ import (
 	"github.com/omnismith-apps/omnistat/internal/module/hostname"
 	"github.com/omnismith-apps/omnistat/internal/module/machineid"
 	"github.com/omnismith-apps/omnistat/internal/module/ups"
-	"github.com/omnismith-apps/omnistat/internal/omni"
-	"github.com/omnismith-apps/omnistat/internal/schema"
 )
 
 // TestSandbox_UPS proves specs 011 and 012 end to end against a real project

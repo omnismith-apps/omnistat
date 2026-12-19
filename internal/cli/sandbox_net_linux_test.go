@@ -12,13 +12,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/omnismith-apps/go-kit/omni"
+
 	"github.com/omnismith-apps/omnistat/internal/cli"
 	"github.com/omnismith-apps/omnistat/internal/config"
 	"github.com/omnismith-apps/omnistat/internal/identity"
 	"github.com/omnismith-apps/omnistat/internal/module"
 	"github.com/omnismith-apps/omnistat/internal/module/machineid"
 	"github.com/omnismith-apps/omnistat/internal/module/network"
-	"github.com/omnismith-apps/omnistat/internal/omni"
 )
 
 // TestSandbox_Net proves the net module end to end (spec 010 NFR-005): the

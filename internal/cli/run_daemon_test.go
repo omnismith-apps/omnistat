@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omnismith-apps/omnistat/internal/omni/omnitest"
+	"github.com/omnismith-apps/go-kit/omni/omnitest"
 )
 
 // daemon starts `run --daemon` in the background and returns a way to stop it

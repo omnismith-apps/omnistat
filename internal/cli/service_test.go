@@ -8,9 +8,10 @@ import (
 	"testing/fstest"
 	"time"
 
+	"github.com/omnismith-apps/go-kit/omni/omnitest"
+
 	"github.com/omnismith-apps/omnistat/internal/cli"
 	"github.com/omnismith-apps/omnistat/internal/module/machineid"
-	"github.com/omnismith-apps/omnistat/internal/omni/omnitest"
 	"github.com/omnismith-apps/omnistat/internal/winsvc"
 	"github.com/omnismith-apps/omnistat/internal/winsvc/fakehost"
 )

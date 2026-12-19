@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+
+	"github.com/omnismith-apps/go-kit/schema"
 )
 
 // Overrides is what the operator may change about the declared schema
@@ -79,6 +81,26 @@ type DesiredAttribute struct {
 	// (spec 011 FR-003).
 	Target  string
 	Display string
+}
+
+// Schema returns the part of d that the schema reconciler reads: the templates
+// and attributes, without the fields that only omnistat uses. The module of an
+// attribute becomes its Component.
+func (d Desired) Schema() schema.Desired {
+	out := schema.Desired{
+		Templates:  make([]schema.DesiredTemplate, len(d.Templates)),
+		Attributes: make([]schema.DesiredAttribute, len(d.Attributes)),
+	}
+	for i, t := range d.Templates {
+		out.Templates[i] = schema.DesiredTemplate{Slug: t.Slug, Name: t.Name, Description: t.Description}
+	}
+	for i, a := range d.Attributes {
+		out.Attributes[i] = schema.DesiredAttribute{
+			Slug: a.Slug, Name: a.Name, Description: a.Description, Kind: a.Kind, Options: a.Options,
+			Templates: a.Templates, Target: a.Target, Display: a.Display, Component: a.Module,
+		}
+	}
+	return out
 }
 
 // Template returns the desired template with the given slug, if any.

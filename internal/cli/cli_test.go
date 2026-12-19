@@ -4,14 +4,16 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/omnismith-apps/go-kit/omni/omnitest"
+
 	"github.com/omnismith-apps/omnistat/internal/cli"
 	"github.com/omnismith-apps/omnistat/internal/module/moduletest"
-	"github.com/omnismith-apps/omnistat/internal/omni/omnitest"
 )
 
 type run struct {
@@ -252,5 +254,67 @@ func TestLogging_NoSecrets(t *testing.T) {
 		if format == "json" && !strings.Contains(r.stderr, `"msg":"schema action applied"`) {
 			t.Fatalf("json logs expected on first apply:\n%s", r.stderr)
 		}
+	}
+}
+
+// The User-Agent names omnistat, not the library.
+func TestClient_UserAgentNamesOmnistat(t *testing.T) {
+	srv := omnitest.New()
+	defer srv.Close()
+	var agents []string
+	srv.Before = func(r *http.Request) { agents = append(agents, r.Header.Get("User-Agent")) }
+	exec(t, srv, "", "schema", "plan")
+	if len(agents) == 0 {
+		t.Fatal("no request reached the fake API")
+	}
+	for _, ua := range agents {
+		if ua != "omnistat/1.2.3" {
+			t.Fatalf("User-Agent = %q, want omnistat/1.2.3", ua)
+		}
+	}
+}
+
+// The module of an attribute shows as its "component" in the plan JSON, in the
+// conflict text, and in the apply logs. The old "module" wording is gone.
+func TestSchema_ComponentWording(t *testing.T) {
+	srv := omnitest.New()
+	defer srv.Close()
+
+	r := exec(t, srv, "", "schema", "plan", "--json")
+	if r.code != cli.ExitChanges {
+		t.Fatalf("%+v", r)
+	}
+	var doc struct {
+		Actions []map[string]any `json:"actions"`
+	}
+	if err := json.Unmarshal([]byte(r.stdout), &doc); err != nil {
+		t.Fatalf("json: %v\n%s", err, r.stdout)
+	}
+	var withComponent int
+	for _, a := range doc.Actions {
+		if _, ok := a["module"]; ok {
+			t.Errorf("action has the old module key: %v", a)
+		}
+		if a["component"] != nil {
+			withComponent++
+		}
+	}
+	if withComponent == 0 {
+		t.Errorf("no action has a component:\n%s", r.stdout)
+	}
+
+	srv.AddAttribute("probe_model", "number") // the manifest declares text
+	r = exec(t, srv, "", "schema", "apply")
+	if r.code != cli.ExitError {
+		t.Fatalf("conflict apply: %+v", r)
+	}
+	if !strings.Contains(r.stdout, "! conflict probe_model: exists as number, component probe declares text") {
+		t.Errorf("conflict text:\n%s", r.stdout)
+	}
+	if !strings.Contains(r.stderr, `attribute "probe_model" (component probe) exists as number but the manifest declares text`) {
+		t.Errorf("conflict error:\n%s", r.stderr)
+	}
+	if strings.Contains(r.stdout+r.stderr, "module probe") {
+		t.Errorf("the old module wording is still there:\n%s%s", r.stdout, r.stderr)
 	}
 }

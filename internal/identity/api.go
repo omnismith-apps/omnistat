@@ -6,14 +6,15 @@ package identity
 
 import (
 	"context"
-	"errors"
-	"time"
+
+	"github.com/omnismith-apps/go-kit/omni"
 )
 
 // ErrKeyTaken is what an API returns (wrapped) when the platform refuses a
 // key because another live record of the template holds it, or a concurrent
-// write took it first (HTTP 409).
-var ErrKeyTaken = errors.New("external key is held by another record")
+// write took it first (HTTP 409). It is the sentinel of the go-kit client
+// (ADR-0016), whose errors match it.
+var ErrKeyTaken = omni.ErrKeyTaken
 
 // API is the narrow, additive-only view of Omnismith that resolution needs
 // (ADR-0003). It can set a key on a record that has none, but has no way to
@@ -33,10 +34,6 @@ type API interface {
 	SetEntityKey(ctx context.Context, entityID, key string) error
 }
 
-// EntitySummary is what adoption needs to know about a candidate.
-type EntitySummary struct {
-	ID        string
-	CreatedAt time.Time
-	// Key is the record's external key, "" when it holds none.
-	Key string
-}
+// EntitySummary is what adoption needs to know about a candidate: its id, its
+// creation time, and its external key ("" when it holds none).
+type EntitySummary = omni.EntitySummary
