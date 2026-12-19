@@ -73,6 +73,8 @@ NOMPOWER : 480 Watts
 func TestRun_UPS(t *testing.T) {
 	addr := serveNIS(t, nisReply)
 	h := newHarness(t, "modules:\n  ups:\n    enabled: true\n    address: "+addr+"\n")
+	// The UPS attributes are linux-only: collect them as linux on every CI runner.
+	h.goos = "linux"
 	h.reg.Register(ups.New(), module.DisabledByDefault())
 	r := h.exec(context.Background(), "run")
 	if r.code != 0 {
