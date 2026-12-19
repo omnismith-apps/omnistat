@@ -2,7 +2,9 @@ package ups
 
 import (
 	"context"
+	"errors"
 	"net"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -107,5 +109,23 @@ func TestParseStatus(t *testing.T) {
 	}
 	if st["STARTTIME"] != "2026-10-01 09:12:44 +0300" || st["END APC"] != "2026-10-05 21:14:08 +0300" || st["MODEL"] != "Back-UPS XS 950U" {
 		t.Fatalf("parsed: %q / %q / %q", st["STARTTIME"], st["END APC"], st["MODEL"])
+	}
+}
+
+// The socket deadline is the context deadline, and the socket can expire
+// before the context timer marks the context done. The reason is then still
+// the deadline, not a bare network timeout (spec 012 FR-019).
+func TestWrapCtx_SocketDeadlineBeforeContext(t *testing.T) {
+	sockErr := &net.OpError{Op: "read", Net: "tcp", Err: os.ErrDeadlineExceeded}
+	err := wrapCtx(context.Background(), sockErr)
+	if !errors.Is(err, context.DeadlineExceeded) || !strings.Contains(err.Error(), "deadline exceeded") {
+		t.Fatalf("want the deadline as the reason, got %v", err)
+	}
+	if !errors.Is(err, os.ErrDeadlineExceeded) {
+		t.Fatalf("the socket error must stay in the chain: %v", err)
+	}
+	other := errors.New("connection reset by peer")
+	if got := wrapCtx(context.Background(), other); got != other {
+		t.Fatalf("other errors pass unchanged, got %v", got)
 	}
 }

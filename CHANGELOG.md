@@ -16,6 +16,8 @@ omnistat uses the shared go-kit library for all Omnismith access.
   instead of "module".
 
 ### Fixed
+- `ups`: a hung apcupsd now always fails the collection with "deadline exceeded". Before, the
+  reason was sometimes a bare "i/o timeout".
 - Two tests that failed on some CI runs: the UPS run test on Windows, and the repeated
   collection failure test of the daemon.
 

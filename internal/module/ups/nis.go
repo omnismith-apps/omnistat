@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
 	"strings"
 	"time"
 )
@@ -94,10 +95,15 @@ func frame(s string) []byte {
 }
 
 // wrapCtx prefers the context's reason (deadline, cancellation) over the
-// network error it caused.
+// network error it caused. The socket deadline is the context deadline, and the
+// socket can expire before the context timer marks the context done: a socket
+// deadline error is then the deadline too.
 func wrapCtx(ctx context.Context, err error) error {
 	if cerr := ctx.Err(); cerr != nil {
 		return fmt.Errorf("%w: %w", cerr, err)
+	}
+	if errors.Is(err, os.ErrDeadlineExceeded) {
+		return fmt.Errorf("%w: %w", context.DeadlineExceeded, err)
 	}
 	return err
 }
